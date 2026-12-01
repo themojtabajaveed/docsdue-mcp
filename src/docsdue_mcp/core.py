@@ -93,7 +93,17 @@ def _pages(document_id):
     e = _documents().get(document_id)
     if e is None:
         raise InputError(f"unknown document_id {document_id!r}; call list_demo_jobs for the document IDs")
-    text = (DATA.parent / e["path"]).read_text(encoding="utf-8")
+    data = (DATA.parent / e["path"]).read_bytes()
+    # DocsDue's own rule for a text file (src/intake/formats.py): it must decode as UTF-8 and hold no control characters other than
+    # tab and line breaks; otherwise intake refuses it as unsupported_type. One bundled document (dev-126) is a binary named .txt.
+    try:
+        text = data.decode("utf-8-sig")
+    except UnicodeDecodeError as err:
+        raise InputError(f"document {document_id!r} is not readable text (not UTF-8 at byte {err.start}); "
+                         "DocsDue refuses such a file at intake as unsupported_type") from None
+    if any((ord(ch) < 32 and ch not in "\t\n\r\f") or ord(ch) == 127 for ch in text):
+        raise InputError(f"document {document_id!r} is not readable text (control characters); "
+                         "DocsDue refuses such a file at intake as unsupported_type")
     return text.split("\f")          # a form feed starts a new page; DocsDue's text documents have one page each
 
 
