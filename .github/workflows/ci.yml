@@ -1,0 +1,56 @@
+# CI for docsdue-mcp. Read-only token, no secrets, actions pinned to full commit SHAs (the tag each SHA is, in the comment).
+name: ci
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: test (${{ matrix.os }}, Python 3.12)
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      - name: Install from the hashed lockfile
+        run: |
+          python -m venv .venv
+          .venv/bin/python -m pip install --require-hashes --no-deps -r requirements-dev.lock
+          .venv/bin/python -m pip check
+
+      - name: Ruff
+        run: .venv/bin/ruff check .
+
+      - name: Vendored hashes (recompute and compare with the recorded lists)
+        run: scripts/check_upstream.sh --offline
+
+      - name: Tests (includes recomputing every vendored hash against VENDORED.md)
+        env:
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: .venv/bin/python -m pytest -v
+
+  upstream:
+    name: vendored files still match the pinned public DocsDue commit
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Compare with the pinned commit on GitHub
+        run: scripts/check_upstream.sh
