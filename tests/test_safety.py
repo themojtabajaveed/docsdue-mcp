@@ -4,7 +4,9 @@
    Any change to it fails here until the snapshot is regenerated on purpose: DOCSDUE_MCP_UPDATE_SNAPSHOT=1 pytest tests/test_safety.py.
 2. No tool name, title or description, and not the server's instructions, contains send, approve, email or upload.
 3. The server's code references only the six approved names from DocsDue's extraction/prompt.py.
-4. Over stdio, across every tool and every ID, no output carries a manifest label or other answer-key field."""
+4. Over stdio, across every tool and every ID, no output carries a manifest label or other answer-key field: no answer-key key, no
+   string equal to a label value, no manifest category or issue (for example wrong_client, ocr_noise) inside any other string, and
+   read_document's text exactly DocsDue's frame() of the raw file, so nothing can be appended to it."""
 import ast
 import asyncio
 import json
@@ -73,16 +75,28 @@ def test_only_the_six_approved_prompt_names_are_referenced():
 
 
 def _answer_key():
-    """Keys and values that belong to the answer key, never to a tool result."""
+    """Keys and values that belong to the answer key, never to a tool result. Returns (keys, values, embedded): `values` must never be
+    a whole string in a result; `embedded` (the manifest's categories and issues) must never appear inside one either. Document-type
+    names are not in `embedded`: they are the template's public vocabulary (DOC_TYPES), and checklist item keys such as
+    sales_invoices contain them; which document has which type is still caught by the whole-value check."""
     keys = {"labels", "expected", "truth", "valid_for", "expected_outcome", "category", "label_provenance", "label_changes", "review",
             "issue", "practitioner_decisions", "noisy", "clean"}
-    values = set()
+    values, embedded = set(), set()
     for mpath in (DATA / "eval" / "manifests" / "dev_v1.json", DATA / "authored" / "labels.json"):
         for e in json.loads(mpath.read_text(encoding="utf-8"))["docs"]:
             labels = e.get("labels") or {}                    # some manifest entries (not bundled) carry no labels
             values |= {e["category"], labels.get("issue") or "", labels.get("doc_type") or ""}
+            embedded |= {x for x in (e["category"], labels.get("issue") or "") if "_" in x}
     values.discard("")
-    return keys, values
+    return keys, values, embedded
+
+
+def _paths_of():
+    """Document ID -> bundled path, read independently of the server's own loader."""
+    out = {}
+    for mpath in (DATA / "eval" / "manifests" / "dev_v1.json", DATA / "authored" / "labels.json"):
+        out.update({e["id"]: e["path"] for e in json.loads(mpath.read_text(encoding="utf-8"))["docs"]})
+    return out
 
 
 def _walk(x, path="$"):
@@ -107,16 +121,23 @@ def test_no_tool_output_over_stdio_ever_carries_a_label():
     calls += [("get_checklist", {"job_id": j}) for j in jobs]
     t = run_session(calls)
     assert t[-1] == {"transport_faults": []}
-    keys, values = _answer_key()
+    keys, values, embedded = _answer_key()
     leaks, errors = [], []
     for e in t[2:-1]:
         res = e["result"]
         if res.get("isError"):
             errors.append((e["params"]["name"], e["params"]["arguments"].get("document_id")))
             continue
-        for path, k, v in _walk(res["structuredContent"]):
+        out = res["structuredContent"]
+        if e["params"]["name"] == "read_document":
+            raw = (ROOT / _paths_of()[out["document_id"]]).read_bytes().decode("utf-8-sig").split("\f")
+            if out["framed_text"] != core.frame(raw):
+                leaks.append(("read_document", "$.framed_text", "not exactly frame() of the raw file"))
+        for path, k, v in _walk(out):
             if k in keys or (isinstance(v, str) and v in values):
                 leaks.append((e["params"]["name"], path, k or v))
+            elif isinstance(v, str) and path != "$.framed_text" and any(x in v for x in embedded):
+                leaks.append((e["params"]["name"], path, [x for x in embedded if x in v]))
     assert len(t[2:-1]) == 1 + 68 + 68 + 40
     assert sorted(errors) == [("check_quote", "dev-126"), ("read_document", "dev-126")]      # the binary named .txt, refused
     assert leaks == []
