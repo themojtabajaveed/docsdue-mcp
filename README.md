@@ -141,7 +141,7 @@ Jobs and documents are separate synthetic sets: a job's documents are records in
 
 ## Tests and numbers
 
-`uv run pytest` runs 37 tests in about 10 seconds; `uv run ruff check .` lints. They cover:
+`uv run pytest` runs 37 tests in 10 to 20 seconds; `uv run ruff check .` lints. They cover:
 
 - the real server over stdio with the MCP SDK's own client, started from `/`, with no stray output on the protocol channel;
 - no network: every way of opening a connection is patched to fail, and all four tools still work;
