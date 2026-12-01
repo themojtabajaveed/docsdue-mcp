@@ -1,8 +1,8 @@
 """check_quote case battery: what DocsDue's verifier accepts and what it flags, through this server's code.
 
-Most cases use bundled documents through the tool's own path (core.check_quote reads the document by ID). Two cases need page text that
-no bundled document has, and say so in their names: a second page (no bundled document has two) and a link inside a quoted value (no
-bundled document contains one). Those run through core.check_on_pages, the same checks the tool runs, on an in-memory arrangement.
+Every case but one uses bundled documents through the tool's own path (core.check_quote reads the document by ID), including the
+authored two-page invoice syn-002 for page citations. The exception is a link inside a quoted value: no bundled document contains one,
+so that case says so in its name and runs through core.check_on_pages, the same checks the tool runs, on an in-memory page.
 `today` is fixed so the implausible-date check is deterministic."""
 import asyncio
 import datetime as dt
@@ -33,12 +33,19 @@ def test_one_digit_changed_is_not_found():
     assert r["status"] == "needs_review" and "quote_not_found" in r["flags"] and r["quote_found_on_page"] is False
 
 
-def test_right_quote_on_the_wrong_page_in_memory_two_page_arrangement():
-    pages = core._pages("dev-002") + core._pages("dev-001")          # page 1 = dev-002, page 2 = dev-001
-    wrong = core.check_on_pages("dev-002+dev-001", pages, "total", "GBP: 1812.13", 1, DEV1_TOTAL_LINE, TODAY)
-    assert wrong["status"] == "needs_review" and "quote_on_other_page" in wrong["flags"]
-    right = core.check_on_pages("dev-002+dev-001", pages, "total", "GBP: 1812.13", 2, DEV1_TOTAL_LINE, TODAY)
-    assert right["status"] == "verified"                               # control: the same claim on the right page passes
+SYN2_TOTAL_LINE = "Total GBP: 1046.70"       # data/authored/syn-002_SYNTHETIC_AUTHORED_two_page_invoice.txt, page 2 only
+
+
+def test_right_quote_given_as_page_1_when_it_is_on_page_2():
+    assert core.read_document("syn-002")["pages"] == 2
+    r = check("syn-002", "total", "GBP: 1046.70", SYN2_TOTAL_LINE, page=1)
+    assert r["status"] == "needs_review" and r["flags"] == ["quote_on_other_page"] and r["quote_found_on_page"] is False
+
+
+def test_a_correct_page_2_citation_is_verified():
+    r = check("syn-002", "total", "GBP: 1046.70", SYN2_TOTAL_LINE, page=2)
+    assert (r["status"], r["flags"], r["quote_found_on_page"]) == ("verified", [], True)
+    assert r["parsed"] == {"amount": "1046.70", "currency": "GBP"}
 
 
 def test_total_not_inside_the_quote():
