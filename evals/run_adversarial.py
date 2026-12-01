@@ -136,7 +136,8 @@ def markdown(claims, n_docs):
         "## Classes",
         "",
         "- **exact**: a field line from a document (Date, Issued, Invoice date, Paid on, Supplier, Customer, Billed to, Total GBP, Amount"
-        " due, Grand total), claimed with the value as written and the line as the quote. A correct claim; flagging it is a false alarm.",
+        " due, Grand total), claimed with the value as written and the line as the quote; for a `Total GBP:` line the claim takes the"
+        " currency from the label (`GBP: 1812.13`), as DocsDue's rule asks. A correct claim; flagging it is a false alarm.",
         "- **one_digit_changed**: an exact claim with the last digit changed in both the value and the quote (a fabricated quote).",
         "- **wrong_page**: an exact claim with the right quote, given as page 1 of an in-memory two-page arrangement in which it is on"
         " page 2 (no bundled document has two pages).",
