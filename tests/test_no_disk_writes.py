@@ -15,6 +15,7 @@ import sys
 import pytest
 
 from docsdue_mcp import core, server
+
 from helpers import CALLS, ROOT, run_session
 
 WRITE_FLAGS = os.O_WRONLY | os.O_RDWR | os.O_CREAT | os.O_APPEND | os.O_TRUNC

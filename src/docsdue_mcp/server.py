@@ -3,6 +3,7 @@
 Transport is stdio. Under stdio, stdout is the protocol channel, so nothing in this package ever writes to it: logging goes to stderr."""
 import logging
 import sys
+
 from mcp.server.mcpserver import MCPServer
 from mcp.server.mcpserver.exceptions import ToolError
 from mcp.types import ToolAnnotations

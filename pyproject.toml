@@ -22,8 +22,21 @@ packages = ["src/docsdue_mcp"]
 
 [dependency-groups]
 # Test-only. Not installed by users; pinned with hashes in requirements-dev.lock.
-dev = ["pytest>=8"]
+dev = ["pytest>=8", "ruff>=0.6"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "-p no:cacheprovider"
+
+[tool.ruff]
+line-length = 150
+target-version = "py312"
+# Vendored DocsDue files are byte-identical copies and are never edited, so they are not linted here.
+extend-exclude = ["vendor"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["docsdue_mcp"]
+known-local-folder = ["helpers", "extraction", "requirements"]
