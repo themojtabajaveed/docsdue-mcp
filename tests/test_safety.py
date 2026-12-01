@@ -138,6 +138,6 @@ def test_no_tool_output_over_stdio_ever_carries_a_label():
                 leaks.append((e["params"]["name"], path, k or v))
             elif isinstance(v, str) and path != "$.framed_text" and any(x in v for x in embedded):
                 leaks.append((e["params"]["name"], path, [x for x in embedded if x in v]))
-    assert len(t[2:-1]) == 1 + 68 + 68 + 40
+    assert len(t[2:-1]) == 1 + 69 + 69 + 40
     assert sorted(errors) == [("check_quote", "dev-126"), ("read_document", "dev-126")]      # the binary named .txt, refused
     assert leaks == []

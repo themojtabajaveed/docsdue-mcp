@@ -41,7 +41,8 @@ leaves resources to the client application: in Claude Desktop the user attaches 
   model reading a document cannot read the answer instead.
 - **A `stage` argument on `get_checklist`.** DocsDue's five evaluation stages make "receipt is not acceptance" visible: the same job
   before and after review.
-- **One authored document.** None of DocsDue's text documents contains a prompt injection, so `adv-001` was written for this
-  repository, marked synthetic and adversarial in its name and text, and recorded in `VENDORED.md`.
+- **Two authored documents.** None of DocsDue's text documents contains a prompt injection or has a second page, so `adv-001` (an
+  injection attempt) and `syn-002` (an ordinary two-page invoice) were written for this repository, marked synthetic and authored in
+  their names and text, and recorded in `VENDORED.md`.
 - **Publish the misses.** The adversarial evaluation lists every bad claim it verified. A number without its misses invites the
   wrong conclusion.

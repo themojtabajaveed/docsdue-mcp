@@ -1,0 +1,13 @@
+*** SYNTHETIC DOCUMENT - FICTIONAL ***
+*** AUTHORED TEST DOCUMENT - written for docsdue-mcp; an ordinary two-page invoice, not adversarial ***
+PURCHASE INVOICE (page 1 of 2)
+Invoice date: 2025-09-03
+Supplier: Orchard Lane Printers (SYN)
+Billed to: Marlowe Dev Trading (SYNTHETIC)
+Line 1 ........ 412.50
+Line 2 ........ 289.00
+Continued on page 2.
+*** SYNTHETIC DOCUMENT - FICTIONAL ***
+PURCHASE INVOICE (page 2 of 2)
+Line 3 ........ 345.20
+Total GBP: 1046.70

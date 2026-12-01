@@ -91,7 +91,7 @@ def test_bad_input_is_a_structured_error_over_stdio_and_the_session_continues():
 def test_every_listed_document_reads_or_is_refused_cleanly():
     """The test that would have caught the stage-2 bug: dev-126 is a binary named .txt, and reading it crashed."""
     ids = [d["document_id"] for d in core.list_demo_jobs()["documents"]]
-    assert len(ids) == 68
+    assert len(ids) == 69
     refused = []
     for i in ids:
         try:

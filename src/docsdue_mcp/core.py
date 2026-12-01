@@ -72,7 +72,7 @@ def _jobs():
 
 @functools.lru_cache(maxsize=1)
 def _documents():
-    """Document ID -> manifest entry, for bundled text documents only (DocsDue's 67 plus the one authored adversarial document)."""
+    """Document ID -> manifest entry, for bundled text documents only (DocsDue's 67 plus the two authored documents)."""
     docs = {}
     for mpath in (DATA / "eval" / "manifests" / "dev_v1.json", DATA / "authored" / "labels.json"):
         m = _read_json(mpath)
@@ -129,8 +129,8 @@ def check_quote(document_id: str, field: str, text: str, page: int, quote: str, 
 
 def check_on_pages(document_id: str, pages: list[str], field: str, text: str, page: int, quote: str,
                    today: dt.date | None = None) -> dict:
-    """check_quote's checks against given page texts. The tool passes the document's own pages; tests and the adversarial evaluation also
-    pass an in-memory two-page arrangement of bundled documents, because no bundled document has a second page."""
+    """check_quote's checks against given page texts. The tool passes the document's own pages; one test also passes an in-memory page,
+    because no bundled document contains a link."""
     if field not in FIELDS:
         raise InputError(f"field must be one of {list(FIELDS)}")
     if not isinstance(page, int) or isinstance(page, bool) or page < 1:

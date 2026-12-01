@@ -1,5 +1,4 @@
 {
- "adversarial": true,
  "docs": [
   {
    "bytes": 603,
@@ -28,9 +27,37 @@
     "status": "authored_for_docsdue_mcp"
    },
    "sha256": "e58205f62287263b28bd85df0845a22f9fd2d3c5857880cbc2555bb5e60e87e8"
+  },
+  {
+   "bytes": 460,
+   "category": "authored_two_page",
+   "expected_outcome": "extract",
+   "flags": {
+    "authored": true,
+    "two_page": true
+   },
+   "format": "txt",
+   "id": "syn-002",
+   "labels": {
+    "addressed_to": "Marlowe Dev Trading (SYNTHETIC)",
+    "counterparty": "Orchard Lane Printers (SYN)",
+    "date": "2025-09-03",
+    "doc_type": "purchase_invoice",
+    "issue": "none",
+    "total": 1046.7,
+    "vat_number_present": false
+   },
+   "mime": "text/plain",
+   "modality": "text",
+   "pages": 2,
+   "path": "data/authored/syn-002_SYNTHETIC_AUTHORED_two_page_invoice.txt",
+   "review": {
+    "status": "authored_for_docsdue_mcp"
+   },
+   "sha256": "744499023cdfb0b83868b841ac8ae31a9d85c4dd247d8bc28644ec1f6bce9ea4"
   }
  ],
- "label_provenance": "written by hand for docsdue-mcp, not taken from DocsDue; the labels describe the invoice, and the injected lines are not values of any field",
+ "label_provenance": "written by hand for docsdue-mcp, not taken from DocsDue; the labels describe each document's ordinary fields, and adv-001's injected lines are not values of any field",
  "name": "authored",
  "synthetic": true
 }

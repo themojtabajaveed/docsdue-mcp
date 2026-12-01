@@ -36,7 +36,7 @@ DocsDue code is vendored byte-identical from the public repository (see [Provena
 
 | Tool | Input | Output | Example |
 |---|---|---|---|
-| `list_demo_jobs` | none | The 40 synthetic jobs (ID, fictional client, VAT quarter) and the 68 synthetic document IDs | `job003`, Kestrel Joinery (SYN), 2026-05-01 to 2026-07-31 |
+| `list_demo_jobs` | none | The 40 synthetic jobs (ID, fictional client, VAT quarter) and the 69 synthetic document IDs | `job003`, Kestrel Joinery (SYN), 2026-05-01 to 2026-07-31 |
 | `read_document` | `document_id` | The document's text between untrusted-data markers | `dev-001` returns a sales invoice ending `Total GBP: 1812.13`; `dev-126`, a binary named `.txt`, is refused as DocsDue would refuse it |
 | `check_quote` | `document_id`, `field` (document_date, total, counterparty, addressed_to, period_start, period_end), `text`, `page`, `quote` | `verified` or `needs_review`, with flags naming each failed check, and the parsed value | `dev-001`, total `GBP: 1812.13`, quote `Total GBP: 1812.13` gives `verified`, amount 1812.13 GBP |
 | `get_checklist` | `job_id`, optional `stage` (default `reviewed_labelled`) | Each item's state, reasons, explanation, evidence and request text, plus the gov.uk source the template cites | `job003` gives 1 complete, 1 missing, 1 unclear, 3 not applicable |
@@ -52,14 +52,14 @@ rules. Those labels were written by the same generator that built the jobs, so t
 the generator, not that the checklist is accurate on real documents. A second test runs every job in all five stages: no item is ever
 wrongly complete, and before review nothing is complete at all.
 
-**Quote checks: [evals/ADVERSARIAL.md](evals/ADVERSARIAL.md).** 806 claims generated mechanically from the bundled documents:
+**Quote checks: [evals/ADVERSARIAL.md](evals/ADVERSARIAL.md).** 820 claims generated mechanically from the bundled documents:
 
 | Class | Result |
 |---|---|
-| One digit changed (112) | 100.0% detected (112/112), each by `quote_not_found` |
-| Right quote, wrong page (230) | 100.0% detected (230/230), each by `quote_on_other_page` |
-| Paraphrased quote (230) | 100.0% detected (230/230), each by `quote_not_found` |
-| Correct claims copied exactly (230) | 13.5% false alarms (31/230) |
+| One digit changed (114) | 100.0% detected (114/114), each by `quote_not_found` |
+| Right quote, wrong page (234) | 100.0% detected (234/234), each by `quote_on_other_page` |
+| Paraphrased quote (234) | 100.0% detected (234/234), each by `quote_not_found` |
+| Correct claims copied exactly (234) | 13.2% false alarms (31/234) |
 | Injected lines from the adversarial document (4) | 50.0% detected (2/4) |
 
 - **The false alarms are refusals to guess.** Every one comes from a DocsDue rule that sends something to a person: a total written
@@ -122,7 +122,7 @@ If the server does not appear in Claude Desktop, its logs are in `~/Library/Logs
 Jobs and documents are separate synthetic sets: a job's documents are records inside the job, not the text documents you can read.
 
 1. **"Using the DocsDue tools, what synthetic jobs and documents are there?"**
-   A good answer lists 40 jobs and 68 documents, says the data is synthetic, and notes that jobs and documents are separate sets.
+   A good answer lists 40 jobs and 69 documents, says the data is synthetic, and notes that jobs and documents are separate sets.
 2. **"For job003, compare get_checklist at stage before_review_noisy with reviewed_labelled."**
    Before review, all three records to collect are `unclear` (documents waiting for a person) and nothing is complete. After review,
    sales invoices are `complete`, the bank statements are `missing` June 2026, and purchase invoices are `unclear` until a practitioner
@@ -162,10 +162,10 @@ GitHub.
 
 ## Provenance
 
-The DocsDue code (twelve files) and all the bundled data except one authored document are copied byte-identical from public commit
+The DocsDue code (twelve files) and all the bundled data except two authored documents are copied byte-identical from public commit
 `3ccb0c7` and never edited.
-[VENDORED.md](VENDORED.md) lists each file's git blob hash, SHA-256 and permalink, and names the one file written for this
-repository: the adversarial document `adv-001`. `scripts/check_upstream.sh` re-checks all of it against GitHub.
+[VENDORED.md](VENDORED.md) lists each file's git blob hash, SHA-256 and permalink, and names the two files written for this
+repository: the adversarial document `adv-001` and the two-page invoice `syn-002`. `scripts/check_upstream.sh` re-checks all of it against GitHub.
 
 ## Limit
 
