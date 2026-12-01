@@ -54,6 +54,18 @@ From `requirements/evalset.py` the server and its tests will use `build_job()` a
 DocsDue's own conversion and scoring code, not by a rewrite. `run()` and `main()` in that file write report files and are never called;
 a test will enforce that nothing is written to disk.
 
+## Vendored data
+
+The bundled synthetic data follows the same rules: copied byte-identical from the pinned commit, never edited, every file listed with its
+git blob hash and SHA-256 in `data/DATA.tsv` and checked by `scripts/check_upstream.sh`. The labels for the 67 text documents come from
+DocsDue's extraction manifest, bundled whole so that its hash can be checked:
+
+| Bundled path | Upstream path at the pinned commit | Git blob (SHA-1) | SHA-256 | Bytes |
+|---|---|---|---|---|
+| `data/eval/manifests/dev_v1.json` | [`data/eval/manifests/dev_v1.json`](https://github.com/themojtabajaveed/docsdue-missing-docs-agent/blob/3ccb0c7f48c74b537269cae3c94c8566a635fb9c/data/eval/manifests/dev_v1.json) | `42bb766e73b4b95586726601178e700a10423a95` | `aa0848c9c999d1e23ce057c88fe5079304cc967ffc3837cd738ff35dafe1434b` | 85095 |
+
+The manifest has 126 entries; the server uses only the 67 whose file is bundled. See `data/README.md` for the full data list.
+
 ## Provenance
 
 The bytes were copied from DocsDue's release-candidate commit `800dd60` (a private commit, not in the public history). Every one of the

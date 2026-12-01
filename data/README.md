@@ -3,18 +3,18 @@
 Everything here is synthetic: made-up clients, documents and amounts produced by DocsDue's own generators. No real client data, no
 real documents and no personal data. Files are copied byte-identical from the public DocsDue repository at commit
 `3ccb0c7f48c74b537269cae3c94c8566a635fb9c`, keeping DocsDue's paths. `DATA.tsv` lists each file's git blob hash, SHA-256 and size;
-all 68 were checked against that commit and against the release candidate's file manifest.
+all 69 were checked against that commit and against the release candidate's file manifest.
 
 | Path | What it is |
 |---|---|
 | `checklist_eval/dev_v1.json` | 40 synthetic VAT-quarter jobs in the checklist engine's input form, each with the expected result. `"synthetic": true`. Labels are by construction: the generator decided which documents are valid evidence, so a match proves the engine is consistent, not that it is accurate on real documents. |
+| `eval/manifests/dev_v1.json` | DocsDue's extraction manifest for the dev set, bundled whole and byte-identical so it can be checked against the pinned commit. It holds 126 entries; the server reads only the 67 whose file is bundled here (the text documents), and each of those entries' own SHA-256 matches its bundled file. Each entry carries the generator's labels (document type, date, total, counterparty, addressed to). `"synthetic": true`. |
 | `eval/dev_v1/*.txt` | 67 synthetic text documents from DocsDue's extraction dev set (categories in DocsDue's manifest: clean 14, ocr_noise 10, british_text 8, numeric_date 8, ambiguous_date 6, junk 6, null_date 4, null_total 4, wrong_year 3, wrong_client 3, unsupported 1). |
 
-Not bundled: the held-out sets (`heldout_v1`), which stay unseen; the non-text dev documents (PDF, PNG, JPG, DOCX); and the extraction
-manifest that holds the 67 documents' expected values.
+Not bundled: the held-out sets (`heldout_v1`), which stay unseen, and the non-text dev documents (PDF, PNG, JPG, DOCX). The manifest
+still lists those 59 non-text documents; the server ignores entries whose file is not bundled.
 
 Known limits, for review before the tools are built:
 - The two sets are separate. The checklist jobs carry structured document records, not these text files, so a checklist job and a
   text document cannot be joined.
-- The text documents' expected values are not here yet. An evaluation that scores claims about them needs those labels.
 - None of the 67 documents contains a link, an email address or an instruction aimed at a model.
