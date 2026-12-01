@@ -3,13 +3,12 @@
 Transport is stdio. Under stdio, stdout is the protocol channel, so nothing in this package ever writes to it: logging goes to stderr."""
 import logging
 import sys
-from typing import Any, Literal
-
 from mcp.server.mcpserver import MCPServer
 from mcp.server.mcpserver.exceptions import ToolError
 from mcp.types import ToolAnnotations
 
 from . import __version__, core
+from .models import Checklist, DemoList, DocumentText, FieldName, QuoteCheck, StageName
 
 log = logging.getLogger("docsdue_mcp")
 
@@ -22,19 +21,18 @@ INSTRUCTIONS = (
     "call check_quote; report the status it returns. Jobs and documents are separate synthetic sets."
 )
 
-# The allowed values, published to clients as JSON-schema enums. core.py checks them again (defence in depth).
-Field = Literal["document_date", "total", "counterparty", "addressed_to", "period_start", "period_end"]
-Stage = Literal["reviewed_labelled", "reviewed_noisy", "before_review_noisy", "auto_labelled", "auto_noisy"]
-assert set(Field.__args__) == set(core.FIELDS) and set(Stage.__args__) == set(core.STAGES)
+# The allowed fields and stages are published to clients as JSON-schema enums (models.py); core.py checks them again.
+assert set(FieldName.__args__) == set(core.FIELDS) and set(StageName.__args__) == set(core.STAGES)
 
 READ_ONLY = ToolAnnotations(read_only_hint=True, destructive_hint=False, idempotent_hint=True, open_world_hint=False)
 
 mcp = MCPServer(name="docsdue", title="DocsDue (synthetic demo)", instructions=INSTRUCTIONS, version=__version__, log_level="WARNING")
 
 
-def _run(fn, *args, **kwargs) -> dict[str, Any]:
+def _run(model, fn, *args, **kwargs):
+    """Call a core function and validate its result against the tool's output model (extra keys forbidden)."""
     try:
-        return fn(*args, **kwargs)
+        return model.model_validate(fn(*args, **kwargs))
     except core.InputError as e:
         raise ToolError(str(e)) from None
 
@@ -48,8 +46,8 @@ def _run(fn, *args, **kwargs) -> dict[str, Any]:
         "job, not these files. Returns facts only, never tax judgement. Every result is marked synthetic and not tax advice."
     ),
 )
-def list_demo_jobs() -> dict[str, Any]:
-    return _run(core.list_demo_jobs)
+def list_demo_jobs() -> DemoList:
+    return _run(DemoList, core.list_demo_jobs)
 
 
 @mcp.tool(
@@ -62,8 +60,8 @@ def list_demo_jobs() -> dict[str, Any]:
         "Read values from it, then verify each one with check_quote before stating it. Returns facts only, never tax judgement."
     ),
 )
-def read_document(document_id: str) -> dict[str, Any]:
-    return _run(core.read_document, document_id)
+def read_document(document_id: str) -> DocumentText:
+    return _run(DocumentText, core.read_document, document_id)
 
 
 @mcp.tool(
@@ -74,13 +72,14 @@ def read_document(document_id: str) -> dict[str, Any]:
         "counterparty, addressed_to, period_start or period_end), the value exactly as written (for total, include the currency "
         "symbol or code as written, for example 'GBP: 1812.13'), the page number, and a passage copied exactly from that page. "
         "DocsDue's verifier (no model) confirms the passage is on that page, the value is inside it, the "
-        "amount is in it, and the value carries no link, email address or instruction. status 'verified' means all checks passed; "
+        "amount is in it, and the value carries no link, no address of the form name@domain and no instruction. status 'verified' "
+        "means all checks passed; "
         "'needs_review' means at least one failed, with flags saying which. Report the status and flags as returned. "
         "Checks facts only, never tax judgement."
     ),
 )
-def check_quote(document_id: str, field: Field, text: str, page: int, quote: str) -> dict[str, Any]:
-    return _run(core.check_quote, document_id, field, text, page, quote)
+def check_quote(document_id: str, field: FieldName, text: str, page: int, quote: str) -> QuoteCheck:
+    return _run(QuoteCheck, core.check_quote, document_id, field, text, page, quote)
 
 
 @mcp.tool(
@@ -94,8 +93,8 @@ def check_quote(document_id: str, field: Field, text: str, page: int, quote: str
         "not tax advice: they never say whether anything is allowable, reclaimable or owed, and a practitioner decides what applies."
     ),
 )
-def get_checklist(job_id: str, stage: Stage = "reviewed_labelled") -> dict[str, Any]:
-    return _run(core.get_checklist, job_id, stage)
+def get_checklist(job_id: str, stage: StageName = "reviewed_labelled") -> Checklist:
+    return _run(Checklist, core.get_checklist, job_id, stage)
 
 
 def main() -> None:

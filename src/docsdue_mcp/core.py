@@ -100,7 +100,8 @@ def _pages(document_id):
 def list_demo_jobs() -> dict:
     jobs = [{"job_id": j["id"], "client": j["client"], "period_start": j["period"]["start"], "period_end": j["period"]["end"],
              "documents_on_file": len(j["documents"])} for j in _jobs().values()]
-    docs = [{"document_id": k, "category": e["category"]} for k, e in sorted(_documents().items())]
+    # Document IDs only: a manifest's category ("wrong_client", "ocr_noise", ...) says what a document tests, so it is answer key.
+    docs = [{"document_id": k} for k in sorted(_documents())]
     return {**MARKS, "template": "vat_quarterly", "jobs": jobs, "documents": docs, "note": SEPARATE_WORLDS}
 
 
@@ -113,6 +114,13 @@ def read_document(document_id: str) -> dict:
 
 
 def check_quote(document_id: str, field: str, text: str, page: int, quote: str, today: dt.date | None = None) -> dict:
+    return check_on_pages(document_id, _pages(document_id), field, text, page, quote, today)
+
+
+def check_on_pages(document_id: str, pages: list[str], field: str, text: str, page: int, quote: str,
+                   today: dt.date | None = None) -> dict:
+    """check_quote's checks against given page texts. The tool passes the document's own pages; tests and the adversarial evaluation also
+    pass an in-memory two-page arrangement of bundled documents, because no bundled document has a second page."""
     if field not in FIELDS:
         raise InputError(f"field must be one of {list(FIELDS)}")
     if not isinstance(page, int) or isinstance(page, bool) or page < 1:
@@ -121,7 +129,6 @@ def check_quote(document_id: str, field: str, text: str, page: int, quote: str, 
         raise InputError("text and quote must both be non-empty")
     if len(text) > MAX_TEXT or len(quote) > MAX_QUOTE:
         raise InputError(f"text is limited to {MAX_TEXT} characters and quote to {MAX_QUOTE}")
-    pages = _pages(document_id)
     if page > len(pages):
         raise InputError(f"page {page} does not exist; the document has {len(pages)} page(s)")
     reply = Reply("other", {f: (Reported(text, page, quote) if f == field else None) for f in FIELDS}, None, {})
@@ -148,7 +155,7 @@ def get_checklist(job_id: str, stage: str = "reviewed_labelled") -> dict:
     items = []
     for it in r["items"]:
         x = {"key": it["key"], "label": it["label"], "state": it["state"], "severity": it["severity"], "reasons": it["reasons"],
-             "explanation": it["explanation"]}
+             "explanation": it["explanation"], "evidence": it["evidence"]}
         if it["state"] == "missing":
             x["request"] = it["request"]
         for k in ("gaps", "flags", "question"):
