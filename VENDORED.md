@@ -1,7 +1,7 @@
 # Vendored DocsDue code
 
 This server reuses a small, pure part of DocsDue: the checklist decision engine and the quote verifier. Twelve files are copied
-**byte-identical, with zero edits**, keeping DocsDue's own package layout under `vendor/docsdue/`. The server will put that folder on
+**byte-identical, with zero edits**, keeping DocsDue's own package layout under `vendor/docsdue/`. The server puts that folder on
 `sys.path`, resolved from its own location, so DocsDue's absolute imports (for example `from extraction.prompt import DOC_TYPES` in
 `requirements/template.py`) work unchanged.
 
@@ -43,16 +43,16 @@ prints the same blob hash.
 
 ## What the server uses
 
-From `extraction/prompt.py` the server will reference exactly these names, and a test will enforce it:
+From `extraction/prompt.py` the server references only these names, and `tests/test_safety.py` enforces it:
 `DOC_TYPES`, `FIELDS`, `BEGIN`, `END`, `defuse`, `frame`.
 
 `SYSTEM`, `PROMPT_SHA256`, `PROMPT_VERSION` and `SCHEMA_VERSION` in that file are intentionally unused. `SYSTEM` is the instruction
 DocsDue sends to a model when it extracts a document; this server never calls a model, and the client (for example Claude Desktop) is
 the model. The file is kept whole because rule 1 (never edited) is worth more than removing about 30 lines of unused text.
 
-From `requirements/evalset.py` the server and its tests will use `build_job()` and `score()`, so checklist results are computed by
+From `requirements/evalset.py` the server uses `build_job()` and the tests also use `score()`, so checklist results are computed by
 DocsDue's own conversion and scoring code, not by a rewrite. `run()` and `main()` in that file write report files and are never called;
-a test will enforce that nothing is written to disk.
+`tests/test_no_disk_writes.py` enforces that nothing is written to disk.
 
 ## Vendored data
 

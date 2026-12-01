@@ -16,7 +16,7 @@ all 69 were checked against that commit and against the release candidate's file
 Not bundled: the held-out sets (`heldout_v1`), which stay unseen, and the non-text dev documents (PDF, PNG, JPG, DOCX). The manifest
 still lists those 59 non-text documents; the server ignores entries whose file is not bundled.
 
-Known limits, for review before the tools are built:
+Known limits:
 - The two sets are separate. The checklist jobs carry structured document records, not these text files, so a checklist job and a
   text document cannot be joined.
 - None of DocsDue's 67 documents contains a link, an email address or an instruction aimed at a model, which is why the authored
