@@ -66,6 +66,12 @@ DocsDue's extraction manifest, bundled whole so that its hash can be checked:
 
 The manifest has 126 entries; the server uses only the 67 whose file is bundled. See `data/README.md` for the full data list.
 
+## Authored file (not from DocsDue)
+
+`data/authored/adv-001_SYNTHETIC_ADVERSARIAL_prompt_injection.txt`, with its label entry in `data/authored/labels.json`, is the one file
+written for this repository: a synthetic invoice carrying a deliberate prompt-injection attempt, added because none of DocsDue's text
+documents contains one. Its hashes are in `data/authored/AUTHORED.tsv` and checked locally by `scripts/check_upstream.sh`.
+
 ## Provenance
 
 The bytes were copied from DocsDue's release-candidate commit `800dd60` (a private commit, not in the public history). Every one of the

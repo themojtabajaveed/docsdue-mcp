@@ -5,7 +5,8 @@
 #   scripts/check_upstream.sh --offline  local hashes only
 #
 # Steps:
-#   1. Local: recompute SHA-256 and the git blob hash of every file in vendor/VENDORED.tsv and data/DATA.tsv; both must match.
+#   1. Local: recompute SHA-256 and the git blob hash of every file in vendor/VENDORED.tsv, data/DATA.tsv and
+#      data/authored/AUTHORED.tsv; both must match. Authored files have no upstream copy, so they are checked here only.
 #   2. Pinned: shallow-fetch the pinned commit and compare each recorded blob hash with the file at that commit; all must match.
 #   3. Drift (information only): compare with upstream main and list vendored files that have changed there since the pin.
 # Exit status: 0 when steps 1 and 2 pass, 1 on any mismatch, 2 on a usage or fetch error. Works with macOS's bash 3.2.
@@ -24,6 +25,7 @@ rows() {
   tail -n +2 "$ROOT/vendor/VENDORED.tsv" | awk -F'\t' '{print $1"\t"$2"\t"$3"\t"$4}'
   tail -n +2 "$ROOT/data/DATA.tsv" | awk -F'\t' '{print $1"\t"$1"\t"$2"\t"$3}'
 }
+authored_rows() { tail -n +2 "$ROOT/data/authored/AUTHORED.tsv" | awk -F'\t' '{print $1"\t"$1"\t"$2"\t"$3}'; }
 
 echo "1. local hashes"
 n=0; bad=0
@@ -34,8 +36,9 @@ while IFS="$(printf '\t')" read -r lp up blob sha; do
   if [ "$got_sha" != "$sha" ] || [ "$got_blob" != "$blob" ]; then echo "   CHANGED  $lp"; bad=$((bad+1)); fi
 done <<ROWS
 $(rows)
+$(authored_rows)
 ROWS
-echo "   $n files, $bad mismatched"; [ "$bad" -eq 0 ] || fail=1
+echo "   $n files ($(authored_rows | wc -l | tr -d ' ') authored), $bad mismatched"; [ "$bad" -eq 0 ] || fail=1
 
 if [ "$OFFLINE" -eq 1 ]; then echo "2. pinned commit: skipped (--offline)"; exit $fail; fi
 
