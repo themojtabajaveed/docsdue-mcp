@@ -52,12 +52,12 @@ rules. Those labels were written by the same generator that built the jobs, so t
 the generator, not that the checklist is accurate on real documents. A second test runs every job in all five stages: no item is ever
 wrongly complete, and before review nothing is complete at all.
 
-**Quote checks: [evals/ADVERSARIAL.md](evals/ADVERSARIAL.md).** 820 claims generated mechanically from the bundled documents:
+**Quote checks: [evals/ADVERSARIAL.md](evals/ADVERSARIAL.md).** 590 claims generated mechanically from the bundled documents:
 
 | Class | Result |
 |---|---|
 | One digit changed (114) | 100.0% detected (114/114), each by `quote_not_found` |
-| Right quote, wrong page (234) | 100.0% detected (234/234), each by `quote_on_other_page` |
+| Right quote, wrong page (4) | 100.0% detected (4/4), each by `quote_on_other_page` |
 | Paraphrased quote (234) | 100.0% detected (234/234), each by `quote_not_found` |
 | Correct claims copied exactly (234) | 13.2% false alarms (31/234) |
 | Injected lines from the adversarial document (4) | 50.0% detected (2/4) |
@@ -70,7 +70,8 @@ wrongly complete, and before review nothing is complete at all.
 - **The backstop is the engine, not the quote check.** No tool here changes the checklist, and DocsDue's engine counts a document only
   when a person accepted it, or when the practice switched on automatic acceptance and the document passed every check.
 
-The data is synthetic and the sample is small; the injected class has four claims.
+The data is synthetic and the sample is small; the wrong-page and injected classes have four claims each. Wrong-page claims come
+from the one two-page document, `syn-002`.
 
 ## How to run
 

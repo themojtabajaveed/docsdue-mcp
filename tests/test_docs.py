@@ -38,7 +38,16 @@ def test_readme_adversarial_numbers_are_the_committed_eval_numbers():
     assert f"| Correct claims copied exactly ({r['exact']['n']}) | {fa.replace(' (', ' false alarms (')} |" in README
     det = r["injected"]["detection"]                                           # e.g. "50.0% (2/4)"
     assert f"| Injected lines from the adversarial document ({r['injected']['n']}) | {det.replace(' (', ' detected (')} |" in README
-    assert f"the injected class has {['zero', 'one', 'two', 'three', 'four', 'five'][r['injected']['n']]} claims" in README
+    words = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine"]
+    small = [k for k in ("exact", "one_digit_changed", "wrong_page", "paraphrased", "injected") if r[k]["n"] < 10]
+    names = [k.replace("_", "-") for k in small]
+    if len(small) == 1:
+        assert f"the {names[0]} class has {words[r[small[0]]['n']]} claims" in README
+    elif len({r[k]["n"] for k in small}) == 1:
+        assert f"the {' and '.join(names)} classes have {words[r[small[0]]['n']]} claims each" in README
+    else:
+        for k, name in zip(small, names, strict=True):
+            assert f"the {name} class has {words[r[k]['n']]} claims" in README, k
 
 
 def test_readme_data_counts_and_examples_are_what_the_tools_return():
