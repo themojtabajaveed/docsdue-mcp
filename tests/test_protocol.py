@@ -1,9 +1,12 @@
 """Test 1: the real server over stdio, driven by the MCP SDK's own client. Initialise, list the tools, call each of the four once.
 
 The server is started from "/", not the repository, so this also proves it finds vendor/ and data/ from its own location. It also
-requires stdout to carry nothing but JSON-RPC: the SDK client tolerates a stray non-JSON line (it reports it to message_handler and
-carries on), so the session records every such transport fault and the test requires none. Set DOCSDUE_MCP_TRANSCRIPT=<path> to save
-the transcript as JSON."""
+requires stdout to carry nothing but JSON-RPC. Two layers protect it: while serving, mcp 2.x points the process's stdout at stderr and
+writes the protocol through a private duplicate, so a print() inside a tool cannot reach the wire; output that does reach it (for
+example a flushed write before serving starts) is tolerated by the SDK client, which hands the parse error to message_handler and
+carries on. So the session records every such transport fault and this test requires none. Negative controls: a flushed print at
+import time fails this test; a print inside a tool goes to stderr and does not. Set DOCSDUE_MCP_TRANSCRIPT=<path> to save the
+transcript as JSON."""
 import json
 import os
 
