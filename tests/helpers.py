@@ -21,7 +21,9 @@ CALLS = [
 
 def server_params(cwd="/"):
     """Start the server the way an MCP client does: `python -m docsdue_mcp`, from a working directory that is not the repository."""
-    return StdioServerParameters(command=sys.executable, args=["-m", "docsdue_mcp"], cwd=cwd, env={"PYTHONDONTWRITEBYTECODE": "1"})
+    # PYTHONPATH pins the server to this checkout's src/, so the test can never run a different installed copy of the package.
+    env = {"PYTHONDONTWRITEBYTECODE": "1", "PYTHONPATH": str(ROOT / "src")}
+    return StdioServerParameters(command=sys.executable, args=["-m", "docsdue_mcp"], cwd=cwd, env=env)
 
 
 def _dump(x):
