@@ -82,7 +82,7 @@ def _snapshot():
 def test_a_stdio_session_leaves_the_repository_unchanged():
     before = _snapshot()
     t = run_session()
-    assert len(t) == 2 + len(CALLS)
+    assert len(t) == 2 + len(CALLS) + 1 and t[-1] == {"transport_faults": []}
     after = _snapshot()
     added = sorted(set(after) - set(before))
     removed = sorted(set(before) - set(after))

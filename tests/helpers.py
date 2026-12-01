@@ -31,9 +31,16 @@ def _dump(x):
 
 
 async def _session(calls):
-    transcript = []
+    transcript, faults = [], []
+
+    async def on_message(message):
+        # The SDK client does not end the session when the server writes a line to stdout that is not JSON-RPC: it hands the
+        # parse error to message_handler and carries on. Record every such transport fault so the test can require none.
+        if isinstance(message, Exception):
+            faults.append(f"{type(message).__name__}: {message}"[:300])
+
     async with stdio_client(server_params()) as (read, write):
-        async with ClientSession(read, write) as s:
+        async with ClientSession(read, write, message_handler=on_message) as s:
             init = await s.initialize()
             transcript.append({"request": "initialize", "result": _dump(init)})
             tools = await s.list_tools()
@@ -41,6 +48,7 @@ async def _session(calls):
             for name, args in calls:
                 res = await s.call_tool(name, args)
                 transcript.append({"request": "tools/call", "params": {"name": name, "arguments": args}, "result": _dump(res)})
+    transcript.append({"transport_faults": faults})
     return transcript
 
 

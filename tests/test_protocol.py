@@ -1,8 +1,9 @@
 """Test 1: the real server over stdio, driven by the MCP SDK's own client. Initialise, list the tools, call each of the four once.
 
-The server is started from "/", not the repository, so this also proves it finds vendor/ and data/ from its own location, and that
-stdout carries nothing but protocol messages (any stray output would break the session). Set DOCSDUE_MCP_TRANSCRIPT=<path> to save the
-transcript as JSON."""
+The server is started from "/", not the repository, so this also proves it finds vendor/ and data/ from its own location. It also
+requires stdout to carry nothing but JSON-RPC: the SDK client tolerates a stray non-JSON line (it reports it to message_handler and
+carries on), so the session records every such transport fault and the test requires none. Set DOCSDUE_MCP_TRANSCRIPT=<path> to save
+the transcript as JSON."""
 import json
 import os
 
@@ -16,6 +17,9 @@ def test_stdio_session_initialise_list_and_call_every_tool():
     if os.environ.get("DOCSDUE_MCP_TRANSCRIPT"):
         with open(os.environ["DOCSDUE_MCP_TRANSCRIPT"], "w", encoding="utf-8") as f:
             json.dump(t, f, indent=1)
+
+    assert t[-1] == {"transport_faults": []}, t[-1]
+    t = t[:-1]
 
     init = t[0]["result"]
     assert init["serverInfo"]["name"] == "docsdue"
