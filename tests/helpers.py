@@ -1,6 +1,7 @@
 """Shared test helpers: real bundled IDs, the four calls, and a stdio session driven by the MCP SDK's own client."""
 import asyncio
 import json
+import os
 import pathlib
 import sys
 
@@ -19,10 +20,10 @@ CALLS = [
 ]
 
 
-def server_params(cwd="/"):
+def server_params(cwd="/", extra_path=()):
     """Start the server the way an MCP client does: `python -m docsdue_mcp`, from a working directory that is not the repository."""
     # PYTHONPATH pins the server to this checkout's src/, so the test can never run a different installed copy of the package.
-    env = {"PYTHONDONTWRITEBYTECODE": "1", "PYTHONPATH": str(ROOT / "src")}
+    env = {"PYTHONDONTWRITEBYTECODE": "1", "PYTHONPATH": os.pathsep.join([str(ROOT / "src"), *map(str, extra_path)])}
     return StdioServerParameters(command=sys.executable, args=["-m", "docsdue_mcp"], cwd=cwd, env=env)
 
 
@@ -30,7 +31,7 @@ def _dump(x):
     return json.loads(x.model_dump_json(by_alias=True, exclude_none=True))
 
 
-async def _session(calls):
+async def _session(calls, extra_path=()):
     transcript, faults = [], []
 
     async def on_message(message):
@@ -39,7 +40,7 @@ async def _session(calls):
         if isinstance(message, Exception):
             faults.append(f"{type(message).__name__}: {message}"[:300])
 
-    async with stdio_client(server_params()) as (read, write):
+    async with stdio_client(server_params(extra_path=extra_path)) as (read, write):
         async with ClientSession(read, write, message_handler=on_message) as s:
             init = await s.initialize()
             transcript.append({"request": "initialize", "result": _dump(init)})
@@ -52,8 +53,8 @@ async def _session(calls):
     return transcript
 
 
-def run_session(calls=CALLS):
-    return asyncio.run(_session(calls))
+def run_session(calls=CALLS, extra_path=()):
+    return asyncio.run(_session(calls, extra_path))
 
 
 def structured(result_entry):
