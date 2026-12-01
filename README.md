@@ -141,7 +141,7 @@ Jobs and documents are separate synthetic sets: a job's documents are records in
 
 ## Tests and numbers
 
-`uv run pytest` runs 35 tests in about 10 seconds; `uv run ruff check .` lints. They cover:
+`uv run pytest` runs 37 tests in about 10 seconds; `uv run ruff check .` lints. They cover:
 
 - the real server over stdio with the MCP SDK's own client, started from `/`, with no stray output on the protocol channel;
 - no network: every way of opening a connection is patched to fail, and all four tools still work;
@@ -155,8 +155,9 @@ Jobs and documents are separate synthetic sets: a job's documents are records in
   and that the lockfiles agree.
 
 CI (`.github/workflows/ci.yml`) runs ruff, the vendored-hash check and the tests on Ubuntu and macOS with Python 3.12, installing from
-the hash-pinned lockfile with a read-only token and actions pinned to commit SHAs. A second job compares the vendored files with the
-pinned DocsDue commit on GitHub.
+the hash-pinned lockfile with a read-only token and actions pinned to commit SHAs. A second job follows this README's install path
+(`uv sync --locked`, then `uv run pytest`) on both systems, and a third compares the vendored files with the pinned DocsDue commit on
+GitHub.
 
 ## Provenance
 
