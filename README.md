@@ -144,7 +144,8 @@ Jobs and documents are separate synthetic sets: a job's documents are records in
 `uv run pytest` runs 37 tests in 10 to 20 seconds; `uv run ruff check .` lints. They cover:
 
 - the real server over stdio with the MCP SDK's own client, started from `/`, with no stray output on the protocol channel;
-- no network: every way of opening a connection is patched to fail, and all four tools still work;
+- no network: every way of opening a connection is patched to fail, both in process and for the real server process over stdio, and
+  all four tools still work;
 - no disk writes: every write path is patched to fail, and the repository is unchanged after a stdio session;
 - the 40/40 golden checklist test and the all-stages receipt-is-not-acceptance test;
 - the `check_quote` battery (exact, one digit changed, wrong page, amount not in the quote, injected instruction, link, no currency,
