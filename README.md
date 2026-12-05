@@ -11,6 +11,8 @@ What is in the repository today:
   [evals/adversarial_claims.jsonl](evals/adversarial_claims.jsonl).
 - [tests/snapshots/tools.json](tests/snapshots/tools.json): the exact tools the server advertises (names, descriptions, schemas).
 - The [MCP Inspector](#quickstart) command below, to call the tools yourself without a Claude account.
+- [examples/ask_tools.py](examples/ask_tools.py): a short script that calls all four tools over stdio and prints the results
+  (`uv run python examples/ask_tools.py`).
 
 ## What it is
 
@@ -151,7 +153,7 @@ Jobs and documents are separate synthetic sets: a job's documents are records in
 
 ## Tests and numbers
 
-`uv run pytest` runs 38 tests in 10 to 20 seconds; `uv run ruff check .` lints. They cover:
+`uv run pytest` runs 39 tests in 10 to 20 seconds; `uv run ruff check .` lints. They cover:
 
 - the real server over stdio with the MCP SDK's own client, started from `/`, with no stray output on the protocol channel;
 - no network: every way of opening a connection is patched to fail, both in process and for the real server process over stdio, and
@@ -162,6 +164,7 @@ Jobs and documents are separate synthetic sets: a job's documents are records in
   structured errors) and that every bundled document reads or is refused cleanly (one, `dev-126`, is a binary named `.txt`);
 - the advertised tools pinned to a snapshot, the banned words, the server using only six approved names from DocsDue's prompt module,
   and no answer-key label in any output for any ID;
+- `examples/ask_tools.py` run from `/`, printing exactly the expected result of every tool;
 - that `evals/ADVERSARIAL.md` is exactly what `evals/run_adversarial.py` produces, that every vendored hash matches `VENDORED.md`,
   and that the lockfiles agree.
 
@@ -187,4 +190,5 @@ repository: the adversarial document `adv-001` and the two-page invoice `syn-002
 
 ## Licence
 
-MIT. See [LICENSE](LICENSE). Design notes: [DESIGN.md](DESIGN.md). Reporting a security issue: [SECURITY.md](SECURITY.md).
+MIT. See [LICENSE](LICENSE). Design notes: [DESIGN.md](DESIGN.md) and [docs/design-decisions.md](docs/design-decisions.md). Questions:
+[FAQ.md](FAQ.md). Reporting a security issue: [SECURITY.md](SECURITY.md).
