@@ -127,8 +127,11 @@ claude mcp add docsdue -e PYTHONDONTWRITEBYTECODE=1 -- /ABSOLUTE/PATH/docsdue-mc
 **MCP Inspector** (no Claude account needed):
 
 ```bash
-npx @modelcontextprotocol/inspector -e PYTHONDONTWRITEBYTECODE=1 /ABSOLUTE/PATH/docsdue-mcp/.venv/bin/python -m docsdue_mcp
+npx @modelcontextprotocol/inspector -e PYTHONDONTWRITEBYTECODE=1 -- /ABSOLUTE/PATH/docsdue-mcp/.venv/bin/python -m docsdue_mcp
 ```
+
+Inspector options go before `--` and the server command after it. To stay in the terminal, put `--cli --method tools/list` before
+the `--`. Checked with Inspector 2.18.0 on Linux: the `--cli` form lists and calls the four tools, and the web form starts.
 
 If the server does not appear in Claude Desktop, its logs are in `~/Library/Logs/Claude/` (`mcp-server-docsdue.log`).
 
@@ -156,7 +159,7 @@ Jobs and documents are separate synthetic sets: a job's documents are records in
 
 ## Tests and numbers
 
-`uv run pytest` runs 39 tests in 10 to 20 seconds; `uv run ruff check .` lints. They cover:
+`uv run pytest` runs 40 tests in 10 to 20 seconds; `uv run ruff check .` lints. They cover:
 
 - the real server over stdio with the MCP SDK's own client, started from `/`, with no stray output on the protocol channel;
 - no network: socket connects, `sendto`, `create_connection` and DNS lookups are patched to fail, both in process and for the real

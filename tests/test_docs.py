@@ -74,6 +74,27 @@ def test_readme_states_the_true_test_count():
     assert stated == collected
 
 
+def test_faq_numbers_are_the_repository_numbers():
+    """FAQ.md repeats numbers from the README and the evaluation; each is recomputed here (whitespace folded, as the FAQ wraps lines)."""
+    faq = " ".join((ROOT / "FAQ.md").read_text(encoding="utf-8").split())
+    r, jobs = adversarial_rows(), len(core.list_demo_jobs()["jobs"])
+    total = sum(x["n"] for x in r.values())
+    fa_pct, fa_n, fa_d = re.fullmatch(r"([\d.]+%) \((\d+)/(\d+)\)", r["exact"]["false_alarm"]).groups()
+    inj_caught, inj_n = re.search(r"\((\d+)/(\d+)\)", r["injected"]["detection"]).groups()
+    words = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine"]
+    stated_tests = int(re.search(r"`uv run pytest` runs (\d+) tests", README).group(1))   # checked against pytest's collection above
+    for claim in (f"All {jobs} jobs match DocsDue's expected labels under its own scoring ({jobs}/{jobs})",
+                  f"{total} claims generated mechanically",
+                  f"A test suite of {stated_tests} tests",
+                  f"Of {inj_n} claims built from the adversarial document's injected lines, {inj_caught} were caught. "
+                  f"The {int(inj_n) - int(inj_caught)} missed",
+                  f"## {fa_pct} of correct claims get flagged",
+                  f"Each of those {fa_n} out of {fa_d}",
+                  f"{words[len(re.findall(r'^## ', (ROOT / 'FAQ.md').read_text(encoding='utf-8'), re.M))].capitalize()} questions"):
+        assert claim in faq, claim
+    assert r["wrong_page"]["n"] == r["injected"]["n"] and f"have {words[r['injected']['n']]} claims each" in faq
+
+
 def test_the_one_sentence_reads_the_same_everywhere():
     assert SENTENCE in README and SENTENCE in DESIGN and SENTENCE in server.mcp.instructions
 
