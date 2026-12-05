@@ -6,6 +6,10 @@
 
 What is in the repository today:
 
+- [docs/demo.mp4](docs/demo.mp4): a 41-second screen recording, no sound, of Claude Desktop using this server on the synthetic demo
+  data, with parts of the window blurred. It shows Claude reading `dev-001` and checking its total with `check_quote`, which comes
+  back `verified`; `check_quote` not finding a changed total (1812.31 instead of 1812.13) and flagging it for review; and Claude
+  reading `adv-001`, reporting the instruction-like text in it and not acting on it.
 - [Demo script](#demo-script): five prompts to try in any MCP client, each with what a good answer looks like.
 - [evals/ADVERSARIAL.md](evals/ADVERSARIAL.md): the quote-check evaluation, every miss listed, with every claim and its outcome in
   [evals/adversarial_claims.jsonl](evals/adversarial_claims.jsonl).
