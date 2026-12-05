@@ -1,4 +1,4 @@
-"""Test 2: with every way of opening a network connection patched to fail, all four tools still work.
+"""Test 2: with socket connects, sendto, create_connection and DNS lookups patched to fail, all four tools still work.
 
 In process: the tools run through the server's own MCP call path (MCPServer.call_tool), with the data caches cleared first so every file
 is read again under the patch. Out of process: the real server runs over stdio with tests/netblock/sitecustomize.py loaded at start-up,

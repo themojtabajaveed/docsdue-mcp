@@ -79,6 +79,9 @@ wrongly complete, and before review nothing is complete at all.
   is flagged. A fake `SYSTEM:` line written as a plain sentence is not: it really is on the page, so a claim that copies it verifies.
 - **The backstop is the engine, not the quote check.** No tool here changes the checklist, and DocsDue's engine counts a document only
   when a person accepted it, or when the practice switched on automatic acceptance and the document passed every check.
+- **What "verified" means.** The quote is on the cited page and the value is inside it. The first three classes change the quote or
+  the page, so a substring check catches them by construction. It does not check that the value belongs to the field claimed:
+  the billed-to name of `dev-001` claimed as its `counterparty` verifies, and the evaluation has no class for that.
 
 The data is synthetic and the sample is small; the wrong-page and injected classes have four claims each. Wrong-page claims come
 from the one two-page document, `syn-002`.
@@ -156,14 +159,15 @@ Jobs and documents are separate synthetic sets: a job's documents are records in
 `uv run pytest` runs 39 tests in 10 to 20 seconds; `uv run ruff check .` lints. They cover:
 
 - the real server over stdio with the MCP SDK's own client, started from `/`, with no stray output on the protocol channel;
-- no network: every way of opening a connection is patched to fail, both in process and for the real server process over stdio, and
-  all four tools still work;
-- no disk writes: every write path is patched to fail, and the repository is unchanged after a stdio session;
+- no network: socket connects, `sendto`, `create_connection` and DNS lookups are patched to fail, both in process and for the real
+  server process over stdio, and all four tools still work;
+- no disk writes: opening a file for writing, `os.open` with write flags and the `os` calls that create, move or delete are patched
+  to fail, and the repository is unchanged after a stdio session;
 - the 40/40 golden checklist test and the all-stages receipt-is-not-acceptance test;
 - the `check_quote` battery (exact, one digit changed, wrong page, amount not in the quote, injected instruction, link, no currency,
   structured errors) and that every bundled document reads or is refused cleanly (one, `dev-126`, is a binary named `.txt`);
-- the advertised tools pinned to a snapshot, the banned words, the server using only six approved names from DocsDue's prompt module,
-  and no answer-key label in any output for any ID;
+- the advertised tools pinned to a snapshot, the banned words, the server using only names from an approved list of six in DocsDue's
+  prompt module, and no answer-key label in any output for any ID;
 - `examples/ask_tools.py` run from `/`, printing exactly the expected result of every tool;
 - that `evals/ADVERSARIAL.md` is exactly what `evals/run_adversarial.py` produces, that every vendored hash matches `VENDORED.md`,
   and that the lockfiles agree.
@@ -184,6 +188,8 @@ repository: the adversarial document `adv-001` and the two-page invoice `syn-002
 
 - Nothing here is proven on real documents. Every number above comes from synthetic data, and the sample is small.
 - The quote check catches shapes, not intent: an instruction written as a plain sentence verifies if it really is on the page.
+- `check_quote` checks only the claims it is given. The server's instructions ask the client model to call it before stating a
+  value; nothing can make it.
 - One checklist template (`vat_quarterly`) and text documents only; DocsDue's PDF, image and Word documents are not bundled.
 - Local stdio only, no hosted version. CI covers macOS and Linux on Python 3.12; Windows is not tested.
 - The vendored DocsDue code is pinned, so upstream fixes arrive only by re-vendoring on purpose.

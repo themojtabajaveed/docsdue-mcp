@@ -1,5 +1,5 @@
 """Loaded automatically by Python at start-up when this folder is on PYTHONPATH (tests/test_no_network.py puts it there for a server
-subprocess). Every way of opening a network connection raises. Pipes and local socket pairs, which the stdio transport and asyncio
+subprocess). Socket connects, sendto, create_connection and DNS lookups raise. Pipes and local socket pairs, which the stdio transport and asyncio
 use, are unaffected."""
 import socket
 

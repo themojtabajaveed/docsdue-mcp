@@ -60,6 +60,10 @@ def test_readme_data_counts_and_examples_are_what_the_tools_return():
     assert before["complete"] == 0 and before["unclear"] == 3 and "all three records to collect are `unclear`" in README
     assert core.check_quote("dev-001", "total", "GBP: 1812.13", 1, "Total GBP: 1812.13")["status"] == "verified"
     assert core.check_quote("dev-001", "total", "GBP: 1812.31", 1, "Total GBP: 1812.31")["flags"] == ["quote_not_found"]
+    # The stated limit: a value quoted correctly under the wrong field still verifies.
+    billed_to = "Marlowe Dev Trading (SYNTHETIC)"
+    assert core.check_quote("dev-001", "counterparty", billed_to, 1, f"Billed to: {billed_to}")["status"] == "verified"
+    assert "the billed-to name of `dev-001` claimed as its `counterparty` verifies" in README
 
 
 def test_readme_states_the_true_test_count():

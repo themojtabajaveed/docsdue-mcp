@@ -1,6 +1,6 @@
 # FAQ
 
-Six questions an interviewer is likely to ask, with honest answers.
+Six questions a reviewer is likely to ask, with honest answers.
 
 ## What does it do, in one breath?
 
