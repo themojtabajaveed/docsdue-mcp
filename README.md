@@ -2,7 +2,15 @@
 
 **In this MCP server the model only reads and claims; deterministic DocsDue code checks every quoted claim and makes every checklist decision.**
 
-> Demo GIF: to be recorded in Claude Desktop on the owner's Mac when the repository is published. It is not here yet.
+## Demo
+
+What is in the repository today:
+
+- [Demo script](#demo-script): five prompts to try in any MCP client, each with what a good answer looks like.
+- [evals/ADVERSARIAL.md](evals/ADVERSARIAL.md): the quote-check evaluation, every miss listed, with every claim and its outcome in
+  [evals/adversarial_claims.jsonl](evals/adversarial_claims.jsonl).
+- [tests/snapshots/tools.json](tests/snapshots/tools.json): the exact tools the server advertises (names, descriptions, schemas).
+- The [MCP Inspector](#quickstart) command below, to call the tools yourself without a Claude account.
 
 ## What it is
 
@@ -73,12 +81,12 @@ wrongly complete, and before review nothing is complete at all.
 The data is synthetic and the sample is small; the wrong-page and injected classes have four claims each. Wrong-page claims come
 from the one two-page document, `syn-002`.
 
-## How to run
+## Quickstart
 
-Needs Python 3.12 and [uv](https://docs.astral.sh/uv/).
+Needs Python 3.12 or newer (CI tests 3.12) and [uv](https://docs.astral.sh/uv/). Tested on macOS and Linux.
 
 ```bash
-git clone <this repository> docsdue-mcp
+git clone https://github.com/themojtabajaveed/docsdue-mcp.git
 cd docsdue-mcp
 uv sync --locked
 ```
@@ -90,7 +98,8 @@ uv sync --locked
 The server itself writes nothing to disk. Python on its own caches compiled bytecode in `__pycache__` folders the first time it
 imports a module, so each snippet below sets `PYTHONDONTWRITEBYTECODE=1` to turn that off too.
 
-**Claude Desktop**: add to `~/Library/Application Support/Claude/claude_desktop_config.json` (macOS), then restart Claude Desktop:
+**Claude Desktop** (macOS): add this to `~/Library/Application Support/Claude/claude_desktop_config.json` (if the file already has
+an `mcpServers` object, add the `docsdue` entry inside it), then quit and reopen Claude Desktop:
 
 ```json
 {
@@ -168,10 +177,14 @@ The DocsDue code (twelve files) and all the bundled data except two authored doc
 [VENDORED.md](VENDORED.md) lists each file's git blob hash, SHA-256 and permalink, and names the two files written for this
 repository: the adversarial document `adv-001` and the two-page invoice `syn-002`. `scripts/check_upstream.sh` re-checks all of it against GitHub.
 
-## Limit
+## Limits
 
-Nothing here is proven on real documents. Every number above comes from synthetic data.
+- Nothing here is proven on real documents. Every number above comes from synthetic data, and the sample is small.
+- The quote check catches shapes, not intent: an instruction written as a plain sentence verifies if it really is on the page.
+- One checklist template (`vat_quarterly`) and text documents only; DocsDue's PDF, image and Word documents are not bundled.
+- Local stdio only, no hosted version. CI covers macOS and Linux on Python 3.12; Windows is not tested.
+- The vendored DocsDue code is pinned, so upstream fixes arrive only by re-vendoring on purpose.
 
 ## Licence
 
-MIT. See [LICENSE](LICENSE). Design notes: [DESIGN.md](DESIGN.md).
+MIT. See [LICENSE](LICENSE). Design notes: [DESIGN.md](DESIGN.md). Reporting a security issue: [SECURITY.md](SECURITY.md).
