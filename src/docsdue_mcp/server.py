@@ -4,9 +4,13 @@ Transport is stdio. Under stdio, stdout is the protocol channel, so nothing in t
 import logging
 import sys
 
+from mcp import stdio_server
 from mcp.server.mcpserver import MCPServer
 from mcp.server.mcpserver.exceptions import ToolError
-from mcp.types import ToolAnnotations
+from mcp.shared.exceptions import MCPError
+from mcp.shared.message import SessionMessage
+from mcp.types import INVALID_PARAMS, INVALID_REQUEST, PARSE_ERROR, ErrorData, JSONRPCError, ToolAnnotations
+from pydantic import ValidationError
 
 from . import __version__, core
 from .models import Checklist, DemoList, DocumentText, FieldName, QuoteCheck, StageName
@@ -27,7 +31,77 @@ assert set(FieldName.__args__) == set(core.FIELDS) and set(StageName.__args__) =
 
 READ_ONLY = ToolAnnotations(read_only_hint=True, destructive_hint=False, idempotent_hint=True, open_world_hint=False)
 
-mcp = MCPServer(name="docsdue", title="DocsDue (synthetic demo)", instructions=INSTRUCTIONS, version=__version__, log_level="WARNING")
+
+def _malformed_reply(exc: Exception) -> JSONRPCError:
+    """The JSON-RPC 2.0 error for a line the SDK could not read as a message: -32700 if it is not JSON, else -32600.
+
+    The id is echoed only when the message's own top-level id is a string or integer; otherwise it is null, as JSON-RPC 2.0
+    requires when the id cannot be read. A 'missing' error at (branch, field) and any error at (branch,) carry the whole message."""
+    errors = exc.errors() if isinstance(exc, ValidationError) else []
+    if not errors or any(e["type"] == "json_invalid" for e in errors):
+        return JSONRPCError(jsonrpc="2.0", id=None, error=ErrorData(code=PARSE_ERROR, message="Parse error"))
+    request_id = None
+    for e in errors:
+        whole = e["input"] if len(e["loc"]) == 1 or (e["type"] == "missing" and len(e["loc"]) == 2) else None
+        if isinstance(whole, dict):
+            rid = whole.get("id")
+            request_id = rid if isinstance(rid, str | int) and not isinstance(rid, bool) else None
+            break
+    return JSONRPCError(jsonrpc="2.0", id=request_id, error=ErrorData(code=INVALID_REQUEST, message="Invalid Request"))
+
+
+class _AnswerMalformed:
+    """The stdio read stream, except that every line the SDK could not read as a JSON-RPC message is answered with a JSON-RPC
+    error instead of being dropped in silence (mcp 2.3.0 drops it). Valid messages pass through unchanged, sender context
+    included."""
+
+    def __init__(self, inner, write):
+        self._inner, self._write = inner, write
+
+    @property
+    def last_context(self):
+        return getattr(self._inner, "last_context", None)
+
+    def __aiter__(self):
+        return self
+
+    async def __anext__(self):
+        while True:
+            item = await self._inner.__anext__()  # StopAsyncIteration at end of input passes straight through
+            if not isinstance(item, Exception):
+                return item
+            await self._write.send(SessionMessage(_malformed_reply(item)))
+
+    def close(self):
+        self._inner.close()
+
+    async def aclose(self):
+        await self._inner.aclose()
+
+    async def __aenter__(self):
+        return self
+
+    async def __aexit__(self, *exc):
+        await self.aclose()
+
+
+class _Server(MCPServer):
+    """MCPServer with two corrections to mcp 2.3.0's behaviour, so the server follows the MCP specification (2026-07-28):
+    an unknown tool is a JSON-RPC protocol error (-32602), not a tool result with isError; and a malformed message is
+    answered (-32700 or -32600) rather than dropped."""
+
+    async def call_tool(self, name, arguments, context=None):
+        if self._tool_manager.get_tool(name) is None:
+            raise MCPError(code=INVALID_PARAMS, message=f"Unknown tool: {name}")
+        return await super().call_tool(name, arguments, context)
+
+    async def run_stdio_async(self) -> None:
+        async with stdio_server() as (read_stream, write_stream):
+            low = self._lowlevel_server
+            await low.run(_AnswerMalformed(read_stream, write_stream), write_stream, low.create_initialization_options())
+
+
+mcp = _Server(name="docsdue", title="DocsDue (synthetic demo)", instructions=INSTRUCTIONS, version=__version__, log_level="WARNING")
 
 
 def _run(model, fn, *args, **kwargs):
