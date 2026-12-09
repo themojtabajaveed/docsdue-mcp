@@ -163,9 +163,13 @@ Jobs and documents are separate synthetic sets: a job's documents are records in
 
 ## Tests and numbers
 
-`uv run pytest` runs 40 tests in 10 to 20 seconds; `uv run ruff check .` lints. They cover:
+`uv run pytest` runs 43 tests in 10 to 20 seconds; `uv run ruff check .` lints. They cover:
 
 - the real server over stdio with the MCP SDK's own client, started from `/`, with no stray output on the protocol channel;
+- the same server against the MCP specification, version 2026-07-28, on raw JSON-RPC lines with no SDK client in between:
+  `server/discover`, `resultType` and cache hints on results, the tool list on the wire equal to the snapshot, each tool's result
+  valid against its `outputSchema`, an unknown tool as JSON-RPC error `-32602`, bad arguments as a tool result with `isError`, `-32700`
+  for a line that is not JSON and `-32600` for one that is not a request, the older `initialize` handshake, and exit when stdin closes;
 - no network: socket connects, `sendto`, `create_connection` and DNS lookups are patched to fail, both in process and for the real
   server process over stdio, and all four tools still work;
 - no disk writes: opening a file for writing, `os.open` with write flags and the `os` calls that create, move or delete are patched
@@ -198,6 +202,10 @@ repository: the adversarial document `adv-001` and the two-page invoice `syn-002
 - `check_quote` checks only the claims it is given. The server's instructions ask the client model to call it before stating a
   value; nothing can make it.
 - One checklist template (`vat_quarterly`) and text documents only; DocsDue's PDF, image and Word documents are not bundled.
+- Two places where the MCP SDK (`mcp` 2.3.0) departs from the specification are corrected in `server.py`: it reported an unknown
+  tool as a tool result with `isError`, and it dropped lines that are not JSON-RPC requests without a reply. One remains: a request
+  whose `id` is null, true or false, or a fraction is read by the SDK as a notification and gets no reply. Clients that follow the
+  specification never send one.
 - Local stdio only, no hosted version. CI covers macOS and Linux on Python 3.12; Windows is not tested.
 - The vendored DocsDue code is pinned, so upstream fixes arrive only by re-vendoring on purpose.
 

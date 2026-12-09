@@ -12,7 +12,7 @@ quote check and every checklist decision come from DocsDue's own deterministic c
 
 On synthetic data only, three ways. All 40 jobs match DocsDue's expected labels under its own scoring (40/40). Those labels come
 from the same generator that built the jobs, so this shows consistency, not accuracy. 590 claims generated mechanically from the
-documents test the quote check ([evals/ADVERSARIAL.md](evals/ADVERSARIAL.md)), and every miss is listed. A test suite of 40 tests
+documents test the quote check ([evals/ADVERSARIAL.md](evals/ADVERSARIAL.md)), and every miss is listed. A test suite of 43 tests
 covers the real server over stdio, no network, no disk writes, the published tool schemas, and that the README's own numbers match
 what the repository produces.
 
