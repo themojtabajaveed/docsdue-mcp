@@ -124,9 +124,10 @@ pre{white-space:pre-wrap;word-break:break-word}
   small MCP server lets an assistant read a client's documents and ask what is still missing, and it will not let it
   state a figure without quoting the exact text and having that quote checked against the document itself.</p>
   <div class="stat">
-    <span class="big">0</span>
-    <span class="what">of the four tools can write, send or change anything. They read synthetic documents, verify quoted
-    claims with deterministic code, and return the checklist a reviewer works from.</span>
+    <span class="big">354</span>
+    <span class="what">of 356 bad quotes came back for review in the repository's own evaluation, out of 590 synthetic
+    claims. The 2 it missed are named there, and so are the 31 correct quotes it flagged by mistake. None of the four
+    tools can write, send or change anything.</span>
   </div>
   <div class="actions">
     <a class="btn" href="#exchange">See the captured session</a>
@@ -442,6 +443,13 @@ cd docsdue-mcp
 uv venv --python 3.12 .venv &amp;&amp; uv pip install -e .
 python -m docsdue_mcp          # the server speaks JSON-RPC over stdin and stdout
 # the capture client sends initialize, tools/list and the six tool calls above</pre>
+  <h3>The quote check on its own, measured</h3>
+  <p>The repository's adversarial evaluation runs 590 mechanically generated claims over 68 synthetic documents and records
+  every outcome in <code>evals/adversarial_claims.jsonl</code>. Of the 356 claims that are wrong or unsupported, 354 came
+  back for review: 114 of 114 one-digit changes, 4 of 4 quotes taken from the wrong page, 234 of 234 paraphrases, and 2 of
+  4 hostile lines. It also flagged 31 of the 234 correct claims (13.2%), which is what a strict check costs, and both
+  hostile lines it missed are listed by name in <code>evals/ADVERSARIAL.md</code>. The claims were generated from
+  synthetic documents, so this measures the checks, not how often a model makes these mistakes.</p>
   <div class="callout">
     <p><strong>What is real here.</strong> The server, the checks and the document reading are the repository's own code,
     and every response is its own output. The documents are synthetic: fictional UK clients, made-up invoices, and one
@@ -454,7 +462,7 @@ python -m docsdue_mcp          # the server speaks JSON-RPC over stdin and stdou
 </div></section>
 
 <footer><div class="wrap">
-  <p>DocsDue MCP server: four read-only tools over synthetic data, MIT licensed, 40 tests. Built with AI coding
+  <p>DocsDue MCP server: four read-only tools over synthetic data, MIT licensed, 43 tests. Built with AI coding
   assistance, every change tested.</p>
   <p>This page is a captured session, not a hosted service.
   <a href="https://themojtabajaveed.netlify.app/">More work</a>.</p>
