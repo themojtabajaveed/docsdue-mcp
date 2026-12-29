@@ -6,6 +6,9 @@
 
 What is in the repository today:
 
+- A live page of one real run: <https://themojtabajaveed.github.io/docsdue-mcp/> shows every call with what was asked and what
+  came back, including the quote check that passes, the swapped digits that come back for review, and the document that tries to
+  instruct the reader.
 - [docs/demo.mp4](docs/demo.mp4): a 41-second screen recording, no sound, of Claude Desktop using this server on the synthetic demo
   data, with parts of the window blurred. It shows Claude reading `dev-001` and checking its total with `check_quote`, which comes
   back `verified`; `check_quote` not finding a changed total (1812.31 instead of 1812.13) and flagging it for review; and Claude
